@@ -1,0 +1,242 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+
+    Node(int value) {
+        data = value;
+        next = nullptr;
+    }
+};
+
+// 1. Add to beginning
+void addToBeginning(Node*& head, int value) {
+    Node* newNode = new Node(value);
+    newNode->next = head;
+    head = newNode;
+}
+
+// 2. Add to end
+void addToEnd(Node*& head, int value) {
+    Node* newNode = new Node(value);
+
+    if (head == nullptr) {
+        head = newNode;
+        return;
+    }
+
+    Node* temp = head;
+    while (temp->next != nullptr) {
+        temp = temp->next;
+    }
+    temp->next = newNode;
+}
+
+// 3. Remove last element
+void removeLast(Node*& head) {
+    if (head == nullptr) return;
+
+    if (head->next == nullptr) {
+        delete head;
+        head = nullptr;
+        return;
+    }
+
+    Node* temp = head;
+    while (temp->next->next != nullptr) {
+        temp = temp->next;
+    }
+
+    delete temp->next;
+    temp->next = nullptr;
+}
+
+// 4. Print all elements
+void printList(Node* head) {
+    Node* temp = head;
+    while (temp != nullptr) {
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+
+// 5. Search for element
+bool searchElement(Node* head, int value) {
+    Node* temp = head;
+    while (temp != nullptr) {
+        if (temp->data == value) {
+            return true;
+        }
+        temp = temp->next;
+    }
+    return false;
+}
+
+// 6. Insert at position
+void insertAtPosition(Node*& head, int value, int position) {
+    if (position < 0) {
+        cout << "Invalid position" << endl;
+        return;
+    }
+
+    if (position == 0) {
+        addToBeginning(head, value);
+        return;
+    }
+
+    Node* temp = head;
+    for (int i = 0; i < position - 1 && temp != nullptr; i++) {
+        temp = temp->next;
+    }
+
+    if (temp == nullptr) {
+        cout << "Position out of range" << endl;
+        return;
+    }
+
+    Node* newNode = new Node(value);
+    newNode->next = temp->next;
+    temp->next = newNode;
+}
+
+// 7. Remove by value
+void removeByValue(Node*& head, int value) {
+    if (head == nullptr) return;
+
+    if (head->data == value) {
+        Node* toDelete = head;
+        head = head->next;
+        delete toDelete;
+        return;
+    }
+
+    Node* temp = head;
+    while (temp->next != nullptr && temp->next->data != value) {
+        temp = temp->next;
+    }
+
+    if (temp->next != nullptr) {
+        Node* toDelete = temp->next;
+        temp->next = temp->next->next;
+        delete toDelete;
+    }
+}
+
+// 8. Combine two lists
+Node* combineLists(Node* head1, Node* head2) {
+    if (head1 == nullptr) return head2;
+    if (head2 == nullptr) return head1;
+
+    Node* temp = head1;
+    while (temp->next != nullptr) {
+        temp = temp->next;
+    }
+    temp->next = head2;
+
+    return head1;
+}
+
+// 9. Reverse list
+void reverseList(Node*& head) {
+    Node* prev = nullptr;
+    Node* current = head;
+    Node* next = nullptr;
+
+    while (current != nullptr) {
+        next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+
+    head = prev;
+}
+
+// 10. Sort list (insertion sort)
+void sortList(Node*& head) {
+    if (head == nullptr || head->next == nullptr) return;
+
+    Node* sorted = nullptr;
+    Node* current = head;
+
+    while (current != nullptr) {
+        Node* next = current->next;
+
+        if (sorted == nullptr || current->data < sorted->data) {
+            current->next = sorted;
+            sorted = current;
+        } else {
+            Node* temp = sorted;
+            while (temp->next != nullptr && temp->next->data < current->data) {
+                temp = temp->next;
+            }
+            current->next = temp->next;
+            temp->next = current;
+        }
+
+        current = next;
+    }
+
+    head = sorted;
+}
+
+// Free memory
+void deleteList(Node*& head) {
+    while (head != nullptr) {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+
+int main() {
+    Node* list1 = nullptr;
+    Node* list2 = nullptr;
+
+    addToBeginning(list1, 10);
+    addToBeginning(list1, 5);
+    addToEnd(list1, 20);
+    addToEnd(list1, 25);
+
+    cout << "List 1: ";
+    printList(list1);
+
+    removeLast(list1);
+    cout << "After removing last: ";
+    printList(list1);
+
+    cout << "Search 20: " << (searchElement(list1, 20) ? "Found" : "Not Found") << endl;
+
+    insertAtPosition(list1, 15, 2);
+    cout << "After inserting 15 at position 2: ";
+    printList(list1);
+
+    removeByValue(list1, 10);
+    cout << "After removing value 10: ";
+    printList(list1);
+
+    addToEnd(list2, 100);
+    addToEnd(list2, 200);
+
+    cout << "List 2: ";
+    printList(list2);
+
+    list1 = combineLists(list1, list2);
+    cout << "After combining: ";
+    printList(list1);
+
+    reverseList(list1);
+    cout << "After reversing: ";
+    printList(list1);
+
+    sortList(list1);
+    cout << "After sorting: ";
+    printList(list1);
+
+    deleteList(list1);
+
+    return 0;
+}
